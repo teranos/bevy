@@ -135,6 +135,9 @@ impl<T: ShaderType + WriteInto> StorageBuffer<T> {
         let size = self.scratch.as_ref().len() as u64;
 
         if capacity < size || self.changed {
+            if let Some(old) = self.buffer.take() {
+                old.destroy();
+            }
             self.buffer = Some(device.create_buffer_with_data(&BufferInitDescriptor {
                 label: make_buffer_label::<Self>(&self.label),
                 usage: self.buffer_usage,
@@ -260,6 +263,9 @@ impl<T: ShaderType + WriteInto> DynamicStorageBuffer<T> {
         let size = self.scratch.as_ref().len() as u64;
 
         if capacity < size || (self.changed && size > 0) {
+            if let Some(old) = self.buffer.take() {
+                old.destroy();
+            }
             self.buffer = Some(device.create_buffer_with_data(&BufferInitDescriptor {
                 label: make_buffer_label::<Self>(&self.label),
                 usage: self.buffer_usage,
